@@ -1,0 +1,24 @@
+$pasta1 = "C:\Users\gilmar.junior\OneDrive - Tribunal de Contas dos Municípios do Estado da Bahia\1ª DCOE - RPCA 2025-2026\Relatórios SIGA\parte2"
+$pasta2 = "W:\DCE02\DCOE01\GECON01\Comum\ÁREA TÉCNICA\RPCA-RGOV 2025-2026\PREFEITURAS"
+
+Get-ChildItem -Path $pasta1 -Directory | ForEach-Object {
+    $municipio  = $_.Name
+    $origem     = Join-Path $_.FullName "Prefeitura"
+    $destino    = Join-Path $pasta2 "PM $municipio"
+
+    if (Test-Path $origem) {
+        if (Test-Path $destino) {
+            Write-Host "Movendo conteúdo de '$municipio\Prefeitura' para 'PM $municipio'..."
+            Get-ChildItem -Path $origem -Recurse -File | ForEach-Object {
+                $destinoArquivo = Join-Path $destino $_.Name
+                Move-Item -Path $_.FullName -Destination $destinoArquivo
+            }
+        } else {
+            Write-Host "AVISO: Pasta destino não encontrada para 'PM $municipio'"
+        }
+    } else {
+        Write-Host "AVISO: Pasta 'Prefeitura' não encontrada em '$municipio'"
+    }
+}
+
+Write-Host "Concluído!"
